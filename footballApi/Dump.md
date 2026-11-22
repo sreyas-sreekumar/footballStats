@@ -77,3 +77,11 @@ This pattern is standard for **Batch Jobs & One-Off Container Tasks**:
 - **Common Question:** _"Why would a standalone database script hang in the terminal even after all queries complete, and how do you fix it?"_
     
     - **Winning Answer:** _"The Node.js event loop remains active because the PostgreSQL connection pool holds open TCP sockets. You resolve it by calling `pool.end()` to drain connection handles cleanly or terminating the process via `process.exit(0)` once execution finishes."_
+
+**Backend & System Design Interviews:** A staple question for backend placements and graduate schemes is: _"Walk me through the Cache-Aside pattern, and explain why setting a TTL (Time-To-Live) is mandatory."_
+
+- **Winning Answer:** _"On a read, the service checks Redis first. On a cache miss, it queries PostgreSQL, serializes the row into Redis with a TTL via `SETEX`, and returns the response. Setting a TTL prevents unbounded RAM growth and guarantees eventual consistency so stale records expire automatically."_
+
+- **Interview Classic:** In computer science, cache invalidation is famous as one of the hardest problems in distributed systems. Backend interviewers frequently ask: _"When your database updates via a background worker or `PUT`/`POST` route, how do you prevent Redis from serving stale data?"_
+    
+    - **Winning Answer:** _"We combine two layers: active cache invalidation (`DEL` on specific aggregate keys like `teams:all`) immediately after the database transaction succeeds, paired with a bounded TTL (`SETEX`) on entity keys so no stale record can persist indefinitely."_

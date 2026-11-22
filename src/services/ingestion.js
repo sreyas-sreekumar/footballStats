@@ -1,5 +1,6 @@
 const pool = require('../db');
 const {fetchPremierLeagueTeams} = require('./footballApi');
+const redisClient = require('../config/redis');
 
 async function syncPremierLeagueTeams(){
 
@@ -25,6 +26,11 @@ async function syncPremierLeagueTeams(){
             await pool.query(query,values);
             syncedCount++;
         }
+
+        //cache invalidation
+        await redisClient.del('teams:all');
+        console.log('ingestion worker - invalidated stale redis cache for teams:all');
+
         console.log(`Ingestion Worker : successfully synced ${syncedCount} teams to PostGreSQL`);
         return syncedCount;
     }
