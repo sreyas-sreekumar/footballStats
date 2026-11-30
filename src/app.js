@@ -7,7 +7,16 @@ const teamRouter = require('./routes/teams.js');
 const favouritesRouter = require('./routes/favourites.js');
 const authRouter = require('./routes/auth.js');
 const authToken = require('./middleware.js');
+const swaggerUI = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
 
+
+
+myServer.use('/api-docs',swaggerUI.serve, swaggerUI.setup(swaggerSpec));
+myServer.get('/api-docs.json',(req,res) => {
+    res.setHeader('Content-Type','application/json');
+    res.send(swaggerSpec);
+});
 
 
 myServer.use(express.json());

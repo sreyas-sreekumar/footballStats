@@ -4,7 +4,18 @@ const pool = require('../db.js');
 const redisClient = require('../config/redis');
 
 
-
+/**
+ * @swagger
+ * /api/teams:
+ *   get:
+ *     summary: Retrieve all Premier League teams
+ *     tags: [Teams]
+ *     responses:
+ *       200:
+ *         description: List of all teams sorted alphabetically (served from Redis cache when available)
+ *       500:
+ *         description: Internal server error
+ */
 router.get('/',async (req,res) =>{
     try{
         const cacheKey = 'teams:all';
@@ -23,7 +34,7 @@ router.get('/',async (req,res) =>{
         const result = await pool.query('SELECT * FROM teams ORDER BY name ASC');
 
         //save entire teams array to Redis for 1 hour
-        teams = result.rows
+        const teams = result.rows;
         await redisClient.setEx(cacheKey , 3600, JSON.stringify(teams));
 
         return res.status(200).json((teams));
@@ -36,9 +47,28 @@ router.get('/',async (req,res) =>{
 });
 
 
-
-
-//for the actual GET /api/teams/:id
+/**
+ * @swagger
+ * /api/teams/{id}:
+ *   get:
+ *     summary: Retrieve a single Premier League team by ID
+ *     tags: [Teams]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         example: c8663e97-c34c-4243-bd11-08bd59a3c830
+ *         description: UUID of the team
+ *     responses:
+ *       200:
+ *         description: Team details (served from Redis cache when available)
+ *       404:
+ *         description: Team not found
+ *       500:
+ *         description: Internal server error
+ */
 router.get('/:id',async (req,res) => 
 {
     try{
